@@ -1,67 +1,26 @@
-
-import { useState } from 'react'
-import {
-  Show,
-  SignInButton,
-  SignUpButton,
-  UserButton,
-  useAuth,
-} from '@clerk/react'
-import Home from './components/Home'
+import { Show, UserButton, useAuth } from '@clerk/react'
+import SignedOut from './components/SignedOut'
+import Workspace from './components/Workspace'
 
 function App() {
-  const { getToken } = useAuth()
-  const [result, setResult] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  async function testBackend() {
-    setLoading(true)
-    setResult('')
-
-    try {
-      const token = await getToken()
-
-      const response = await fetch('http://localhost:8000/auth/me', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.detail || 'Request failed')
-      }
-
-      setResult(JSON.stringify(data, null, 2))
-    } catch (error) {
-      setResult(error.message)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const { isLoaded, userId } = useAuth()
 
   return (
-    <div>
-      <header>
-        <Show when="signed-out">
-          <SignInButton />
-          <SignUpButton />
-        </Show>
-
+    <>
+      <header className="masthead">
+        <span className="brand">Rule Detective</span>
         <Show when="signed-in">
           <UserButton />
-
-          <Home/>
-
-          {/* <button onClick={testBackend} disabled={loading}>
-            {loading ? 'Testing...' : 'Test Backend Connection'}
-          </button> */}
-
-          <pre>{result}</pre>
         </Show>
       </header>
-    </div>
+      <main>
+        {!isLoaded && <p role="status">Checking your sign-in… If this stays, reload the page.</p>}
+        <Show when="signed-out">
+          <SignedOut />
+        </Show>
+        <Show when="signed-in">{userId && <Workspace key={userId} userId={userId} />}</Show>
+      </main>
+    </>
   )
 }
 

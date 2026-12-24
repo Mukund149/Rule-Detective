@@ -31,6 +31,26 @@ def create_game(game_data : GameCreate ,db: Session = Depends(get_db), current_u
         "status": new_game.status
     }
 
+@router.get("/gamelist")
+def list_games(db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):
+    games = (
+        db.query(Game)
+        .filter(Game.user_id == current_user, Game.status == "completed")
+        .order_by(Game.created_at.desc())
+        .all()
+    )
+
+    return [
+        {
+            "game_id": g.id,
+            "tier": g.tier,
+            "queries_used": g.queries_used,
+            "percentage": round(g.score * 100, 2) if g.score is not None else None,
+            "created_at": g.created_at.isoformat(),
+        }
+        for g in games
+    ]
+
 @router.get("/{game_id}")
 def get_game(game_id: int, db: Session = Depends(get_db), current_user: Session = Depends(get_current_user)):
 
