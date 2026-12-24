@@ -13,11 +13,7 @@ SEED = 12345
 
 
 @router.post("/")
-def create_game(
-    game_data: GameCreate,
-    db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
-):
+def create_game(game_data : GameCreate ,db: Session = Depends(get_db), current_user: Session = Depends(get_current_user)):
     new_game = Game(
         user_id=current_user,
         seed=SEED,
@@ -36,16 +32,9 @@ def create_game(
     }
 
 @router.get("/{game_id}")
-def get_game(
-    game_id: int,
-    db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
-):
+def get_game(game_id: int, db: Session = Depends(get_db), current_user: Session = Depends(get_current_user)):
 
-    game = db.query(Game).filter(
-        Game.id == game_id,
-        Game.user_id == current_user,
-    ).first()
+    game = db.query(Game).filter(Game.id == game_id, Game.user_id == current_user).first()
 
     if game is None:
         raise HTTPException(
@@ -61,16 +50,8 @@ def get_game(
     }
 
 @router.post("/{game_id}/query")
-def game_query(
-    game_id: int,
-    query: SeqCheck,
-    db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
-):
-    game = db.query(Game).filter(
-        Game.id == game_id,
-        Game.user_id == current_user,
-    ).first()
+def game_query(game_id : int, query : SeqCheck, db: Session = Depends(get_db), current_user: Session = Depends(get_current_user)):
+    game = db.query(Game).filter(Game.id == game_id, Game.user_id == current_user).first()
     if game is None:
         raise HTTPException(
             status_code=404,
@@ -111,16 +92,8 @@ def game_query(
     }
 
 @router.post("/{game_id}/submit")
-def submit_response(
-    game_id: int,
-    submission: GameSubmit,
-    db: Session = Depends(get_db),
-    current_user: str = Depends(get_current_user),
-):
-    game = db.query(Game).filter(
-        Game.id == game_id,
-        Game.user_id == current_user,
-    ).first()
+def submit_response(game_id : int, submission : GameSubmit, db: Session = Depends(get_db), current_user: Session = Depends(get_current_user)):
+    game = db.query(Game).filter(Game.id == game_id, Game.user_id == current_user).first()
 
     if game is None:
         raise HTTPException(
