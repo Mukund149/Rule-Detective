@@ -1,4 +1,3 @@
-// Saved per Clerk user and game. Storage can be blocked or full, so never let it throw.
 const activeKey = (user) => `rule-detective:${user}:active`
 const gameKey = (user, id) => `rule-detective:${user}:game:${id}`
 
